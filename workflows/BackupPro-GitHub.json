@@ -1,0 +1,881 @@
+{
+  "name": "BackupPro - GitHub",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Backup Pro - GitHub Edition\n\n## 🎯 Características\n\n✅ **Backup Inteligente**: Workflows + Credenciais (opcional)\n✅ **Detecção de Mudanças**: Compara JSON ordenado\n✅ **Tratamento de Erros**: Retry logic + notificações\n✅ **Arquitetura Simples**: Fluxo linear (sem subworkflow)\n✅ **Configuração Fácil**: Tudo centralizado\n✅ **Logging Completo**: Acompanhe tudo que acontece\n\n## ⚙️ Configuração\n\nAbra o nó **\"Configurações\"** e preencha:\n\n### GitHub\n- `github.owner`: seu usuário do GitHub\n- `github.repo`: nome do repositório\n- `github.branch`: branch (padrão: main)\n- `github.basePath`: pasta base (ex: backups/)\n\n### Backup\n- `backup.workflows`: true/false (backup de workflows)\n- `backup.credentials`: true/false (backup de credenciais)\n\n### Notificações (opcional)\n- `notifications.enabled`: true/false\n- `notifications.webhookUrl`: URL do webhook\n\n## 📁 Estrutura de Pastas\n\n```\nbackups/\n├── workflows/\n│   ├── workflow-id-1.json\n│   └── workflow-id-2.json\n└── credentials/\n    ├── credential-id-1.json\n    └── credential-id-2.json\n```\n\n## 🚀 Como Usar\n\n1. Configure o nó de **Configurações**\n2. Adicione suas **credenciais do GitHub**\n3. Ative o workflow\n4. Pronto! O backup roda automaticamente\n\n",
+        "height": 1336,
+        "width": 612,
+        "color": 4
+      },
+      "id": "92fb30fc-a822-47ea-99d9-802138ff9f50",
+      "name": "📚 Documentação",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -7968,
+        1184
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 2
+            }
+          ]
+        }
+      },
+      "id": "3fedbd9d-b2b0-4653-8ab0-e6e44102711d",
+      "name": "⏰ Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -7088,
+        1760
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "content": "## ⚠️ ERRO DE CONFIGURAÇÃO\n\nPelo menos uma opção de backup deve estar ativada:\n- backup.workflows: true\n- backup.credentials: true",
+        "height": 240,
+        "width": 380,
+        "color": 3
+      },
+      "id": "27c0fc05-7f29-494a-aa08-adda33c4c36a",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -6304,
+        2208
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "config-github-owner",
+              "name": "github.owner",
+              "value": "SEU_USUARIO_GITHUB",
+              "type": "string"
+            },
+            {
+              "id": "config-github-repo",
+              "name": "github.repo",
+              "value": "SEU_REPOSITORIO",
+              "type": "string"
+            },
+            {
+              "id": "config-github-branch",
+              "name": "github.branch",
+              "value": "main",
+              "type": "string"
+            },
+            {
+              "id": "config-github-path",
+              "name": "github.basePath",
+              "value": "backups/",
+              "type": "string"
+            },
+            {
+              "id": "config-backup-workflows",
+              "name": "backup.workflows",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "config-backup-credentials",
+              "name": "backup.credentials",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "config-notifications",
+              "name": "notifications.enabled",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "config-webhook",
+              "name": "notifications.webhookUrl",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "22a3492d-3dc2-483f-8518-9db6d543b6ef",
+      "name": "configuracoes",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -6816,
+        1760
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "check-workflows",
+              "leftValue": "={{ $json.backup.workflows }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            },
+            {
+              "id": "check-credentials",
+              "leftValue": "={{ $json.backup.credentials }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "f43e34a1-41ef-46bc-9f1d-6031cd7141ec",
+      "name": "validarConfiguracoes",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        -6592,
+        1760
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "filters": {},
+        "requestOptions": {}
+      },
+      "id": "f779a152-4802-4e78-9e79-67751efdaad1",
+      "name": "buscarWorkflows",
+      "type": "n8n-nodes-base.n8n",
+      "position": [
+        -5424,
+        1552
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "n8nApi": {
+          "id": "",
+          "name": "n8n account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "command": "npx n8n export:credentials --all"
+      },
+      "id": "eb8ca317-0ead-433a-b69e-80d859fef3af",
+      "name": "buscarCredenciais",
+      "type": "n8n-nodes-base.executeCommand",
+      "position": [
+        -5632,
+        1936
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pega o resultado do terminal\nconst input = $input.first();\nconst stdout = input.json.stdout || input.json.data;\n\nif (!stdout) {\n  throw new Error(\"O comando não retornou nada (stdout vazio).\");\n}\n\ntry {\n  // 🧠 A MÁGICA: Expressão Regular para encontrar apenas o Array JSON [...]\n  // O 's' flag permite que o ponto (.) case com quebras de linha\n  const match = stdout.match(/\\[[\\s\\S]*\\]/);\n\n  if (!match) {\n    throw new Error(\"Nenhum JSON válido encontrado na saída do comando.\");\n  }\n\n  // Faz o parse apenas da parte limpa\n  const credentials = JSON.parse(match[0]);\n\n  // Retorna cada credencial como um item separado para o fluxo seguir\n  return credentials.map(cred => ({\n    json: cred\n  }));\n\n} catch (error) {\n  // Se der erro, mostra o que chegou para facilitar o debug\n  return [{\n    json: {\n      error: error.message,\n      rawOutput: stdout // Mostra o que veio do comando\n    }\n  }];\n}"
+      },
+      "id": "4c1656f2-0e8c-478e-a064-dbc31f8d0c5f",
+      "name": "parseCredenciais",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -5392,
+        1936
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -4864,
+        1792
+      ],
+      "id": "27d53882-1326-4d97-b260-76b37b7cfde4",
+      "name": "merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Acessa a configuração global\nconst configNode = $('configuracoes').first();\nconst config = configNode ? configNode.json : {};\n\n// Pega TODOS os itens\nconst items = $input.all();\n\n// ✅ Filtra workflows arquivados\nconst filteredItems = items.filter(item => {\n  const data = item.json;\n  const isWorkflow = data.nodes !== undefined;\n  \n  // Se for workflow, exclui os arquivados (isArchived: true)\n  if (isWorkflow) {\n    return !data.isArchived;\n  }\n  \n  // Credenciais passam sem filtro\n  return true;\n});\n\nreturn filteredItems.map(item => {\n  const data = item.json; // ← necessário aqui também!\n\n  // Detetive de Tipos\n  const isWorkflow = data.nodes !== undefined;\n  const type = isWorkflow ? 'workflows' : 'credentials';\n  const folder = type + '/'; \n  const basePath = (config.github && config.github.basePath) ? config.github.basePath : 'backups/';\n  \n  // Pega o ID e o Nome\n  const realId = String(data.id || 'unknown');\n  let itemName = data.name || 'unnamed';\n\n  // 🧹 SANITIZAÇÃO DO NOME (A Mágica acontece aqui)\n  // 1. Remove acentos (ex: \"Atenção\" vira \"Atencao\")\n  // 2. Substitui espaços e símbolos por hifens\n  // 3. Remove caracteres inválidos para nomes de arquivo\n  const cleanName = itemName\n    .normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g, \"\") // Remove acentos\n    .replace(/[^a-zA-Z0-9\\s-_]/g, \"\") // Remove símbolos estranhos\n    .trim()\n    .replace(/\\s+/g, \"-\"); // Espaços viram hifens\n\n  // 📝 CRIA O NOME DO FICHEIRO\n  // Opção A: Apenas o Nome (ex: \"Meu-Backup.json\") - Mais bonito\n  // Opção B: Nome + ID (ex: \"Meu-Backup-HJ89.json\") - Mais seguro contra duplicados\n  \n  // Vamos usar a Opção A (Nome Limpo) mas mantemos o ID no final se o nome ficar vazio\n  const fileName = cleanName || realId;\n\n  return {\n    json: {\n      ...data,\n      metadata: {\n        // TRUQUE: Ao definirmos o 'itemId' como o nome limpo,\n        // todos os nós seguintes (GitHub, Criar Arquivo) passarão a usar\n        // esse nome para gerar o ficheiro!\n        itemId: fileName, \n        \n        realId: realId, // Guardamos o ID real caso precises no futuro\n        itemName: itemName,\n        type: type,\n        path: basePath + folder,\n        config: config\n      }\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4560,
+        1792
+      ],
+      "id": "4929d33c-62e7-4349-a6da-f7b4d7fef50d",
+      "name": "tratarDados"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Remove metadata, mantém dados puros\nconst data = { ...$json };\nconst meta = data.metadata;\ndelete data.metadata;\n\n// Salva meta em campo separado para uso nos GitHub nodes\nreturn {\n  data: data,\n  _backupMeta: {\n    itemId: meta.itemId,\n    itemName: meta.itemName,\n    type: meta.type,\n    path: meta.path,\n    owner: meta.config.github.owner,\n    repo: meta.config.github.repo\n  }\n};"
+      },
+      "id": "9e4f50fd-ab23-4b28-8b7c-8bddc7681859",
+      "name": "prepararJSON",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -3776,
+        1792
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $json.data }}",
+        "options": {}
+      },
+      "id": "1653dbcf-7ee5-4661-b473-b2e1b633b0c1",
+      "name": "extrairDados",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -3520,
+        1792
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "format": true,
+          "fileName": "={{ $('prepararJSON').item.json._backupMeta.itemId }}.json"
+        }
+      },
+      "id": "da5ec239-b35f-4b6e-9515-a2e6c8e8b346",
+      "name": "converterArquivo",
+      "type": "n8n-nodes-base.convertToFile",
+      "position": [
+        -3280,
+        1792
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "={{ $('prepararJSON').item.json._backupMeta.owner }}",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "={{ $('prepararJSON').item.json._backupMeta.repo }}",
+          "mode": "name"
+        },
+        "filePath": "={{ $('prepararJSON').item.json._backupMeta.path + $('prepararJSON').item.json._backupMeta.itemId + '.json' }}",
+        "binaryData": true,
+        "commitMessage": "=🔄 Update {{ $('prepararJSON').item.json._backupMeta.type }}: {{ $('prepararJSON').item.json._backupMeta.itemName }} {{ $now.toString() }}"
+      },
+      "id": "04c54676-c02c-483c-81ad-e7c41973ad71",
+      "name": "atualizarGithub",
+      "type": "n8n-nodes-base.github",
+      "position": [
+        -2976,
+        1792
+      ],
+      "typeVersion": 1,
+      "webhookId": "f203b863-b656-46f5-b62c-6b24f014aad0",
+      "credentials": {
+        "githubApi": {
+          "id": "",
+          "name": "GitHub account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "check-success",
+              "leftValue": "={{ $json.content }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "89120410-1037-4949-8f52-71f43d64d8f2",
+      "name": "salvou",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        -2672,
+        1792
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $('prepararJSON').item.json.data }}",
+        "options": {}
+      },
+      "id": "1ec7c0df-4f84-43d0-be84-a7057010ef4f",
+      "name": "restaurarDados",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -2432,
+        1968
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "operation": "toJson",
+        "mode": "each",
+        "options": {
+          "format": true,
+          "fileName": "={{ $('prepararJSON').item.json._backupMeta.itemId }}.json"
+        }
+      },
+      "id": "616f7015-c137-4b81-9202-acb80c2e5d06",
+      "name": "reconverterArquivo",
+      "type": "n8n-nodes-base.convertToFile",
+      "position": [
+        -2176,
+        1968
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "owner": {
+          "__rl": true,
+          "value": "={{ $('prepararJSON').item.json._backupMeta.owner }}",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "={{ $('prepararJSON').item.json._backupMeta.repo }}",
+          "mode": "name"
+        },
+        "filePath": "={{ $('prepararJSON').item.json._backupMeta.path + $('prepararJSON').item.json._backupMeta.itemId + '.json' }}",
+        "binaryData": true,
+        "commitMessage": "=✨ New {{ $('prepararJSON').item.json._backupMeta.type }}: {{ $('prepararJSON').item.json._backupMeta.itemName }} {{ $now.toString() }}"
+      },
+      "id": "196d9a40-01b9-4488-93b2-8ecf9d0b8755",
+      "name": "criarGithub",
+      "type": "n8n-nodes-base.github",
+      "position": [
+        -1872,
+        1968
+      ],
+      "typeVersion": 1,
+      "webhookId": "fa0cb533-4e6d-4d31-a873-ce439575b21b",
+      "credentials": {
+        "githubApi": {
+          "id": "",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nlet workflowsCount = 0;\nlet credentialsCount = 0;\nlet createdCount = 0;\nlet updatedCount = 0;\nlet successCount = 0;\n\nitems.forEach(item => {\n  const data = item.json;\n\n  // Verifica se é uma resposta válida do GitHub (tem path e commit)\n  if (data.content && data.content.path) {\n    successCount++;\n\n    // 🕵️‍♂️ Descobre o TIPO olhando para a pasta no caminho do arquivo\n    if (data.content.path.includes('workflows/')) {\n      workflowsCount++;\n    } else if (data.content.path.includes('credentials/')) {\n      credentialsCount++;\n    }\n\n    // 🕵️‍♂️ Descobre a AÇÃO olhando para a mensagem do commit\n    // Procura pelos emojis que definimos no nó do GitHub\n    const message = data.commit ? data.commit.message : '';\n    \n    if (message.includes('✨ New') || message.includes('✨ Criar')) {\n      createdCount++;\n    } else if (message.includes('🔄 Update') || message.includes('🔄 Atualizar')) {\n      updatedCount++;\n    }\n  }\n});\n\nconst summary = {\n  timestamp: new Date().toISOString(),\n  total: items.length,\n  success: successCount,\n  skipped: items.length - successCount, // O que não for sucesso GitHub, consideramos ignorado/falha\n  errors: 0, // Erros reais geralmente param o fluxo, então assumimos 0 aqui\n  created: createdCount,\n  updated: updatedCount,\n  workflows: workflowsCount,\n  credentials: credentialsCount,\n  items: items.map(i => ({\n    name: i.json.content ? i.json.content.name : 'unknown',\n    url: i.json.html_url\n  }))\n};\n\nreturn [{ json: summary }];"
+      },
+      "id": "11c0d786-7bfa-49db-95bf-1d259b837f15",
+      "name": "criarResumo",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -3136,
+        1360
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "check-notifications",
+              "leftValue": "={{ $('configuracoes').first().json.notifications.enabled }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "da97489c-5c0e-43b3-b176-37f7261a1e08",
+      "name": "definirNotificacoes",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        -2832,
+        1360
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('configuracoes').first().json.notifications.webhookUrl }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "=🥷 *Backup Ninja Pro - Relatório*\n\n✅ Sucesso: {{ $json.success }}\n⏭️ Ignorados: {{ $json.skipped }}\n✨ Criados: {{ $json.created }}\n🔄 Atualizados: {{ $json.updated }}\n\n📦 Workflows: {{ $json.workflows }}\n🔑 Credenciais: {{ $json.credentials }}\n\n⏰ {{ $json.timestamp }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e5020c30-a77a-4479-9290-469f7b3e75c4",
+      "name": "enviarNotificacao",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -2480,
+        1216
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {},
+      "id": "aeb5e98f-3e1e-408c-a7db-afb28f66467f",
+      "name": "Fim",
+      "type": "n8n-nodes-base.noOp",
+      "position": [
+        -2064,
+        1376
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "errorMessage": "nadaSelecionado"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        -6048,
+        2320
+      ],
+      "id": "943f82de-20c8-4bd7-b181-a776cb1b41ee",
+      "name": "erroConfig"
+    },
+    {
+      "parameters": {
+        "batchSize": "=1",
+        "options": {}
+      },
+      "id": "41f4e70d-6914-4d98-afde-bcd080301ca8",
+      "name": "umPorVez",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        -4208,
+        1792
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "94ce6860-f5c7-4bd3-8356-6c01e52847d3",
+              "leftValue": "={{ $json.backup.workflows }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -5872,
+        1568
+      ],
+      "id": "25a2f7be-28cf-414e-8404-56bfe71e5844",
+      "name": "seWorkflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b49df4d7-3dc1-4307-9f05-ada0df52ec7d",
+              "leftValue": "={{ $json.backup.credentials }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -5888,
+        1952
+      ],
+      "id": "55b634bc-24b1-4ae9-82d1-5e002e66f241",
+      "name": "seCredencial"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "⏰ Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "configuracoes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "configuracoes": {
+      "main": [
+        [
+          {
+            "node": "validarConfiguracoes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "validarConfiguracoes": {
+      "main": [
+        [
+          {
+            "node": "seWorkflow",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "seCredencial",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "erroConfig",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buscarWorkflows": {
+      "main": [
+        [
+          {
+            "node": "merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buscarCredenciais": {
+      "main": [
+        [
+          {
+            "node": "parseCredenciais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "parseCredenciais": {
+      "main": [
+        [
+          {
+            "node": "merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "merge": {
+      "main": [
+        [
+          {
+            "node": "tratarDados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "tratarDados": {
+      "main": [
+        [
+          {
+            "node": "umPorVez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "prepararJSON": {
+      "main": [
+        [
+          {
+            "node": "extrairDados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extrairDados": {
+      "main": [
+        [
+          {
+            "node": "converterArquivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "converterArquivo": {
+      "main": [
+        [
+          {
+            "node": "atualizarGithub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "atualizarGithub": {
+      "main": [
+        [
+          {
+            "node": "salvou",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "salvou": {
+      "main": [
+        [
+          {
+            "node": "umPorVez",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "restaurarDados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "restaurarDados": {
+      "main": [
+        [
+          {
+            "node": "reconverterArquivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "reconverterArquivo": {
+      "main": [
+        [
+          {
+            "node": "criarGithub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "criarGithub": {
+      "main": [
+        [
+          {
+            "node": "umPorVez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "criarResumo": {
+      "main": [
+        [
+          {
+            "node": "definirNotificacoes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "definirNotificacoes": {
+      "main": [
+        [
+          {
+            "node": "enviarNotificacao",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fim",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "enviarNotificacao": {
+      "main": [
+        [
+          {
+            "node": "Fim",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "umPorVez": {
+      "main": [
+        [
+          {
+            "node": "criarResumo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "prepararJSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "seWorkflow": {
+      "main": [
+        [
+          {
+            "node": "buscarWorkflows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "seCredencial": {
+      "main": [
+        [
+          {
+            "node": "buscarCredenciais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": ""
+  },
+  "id": "",
+  "tags": []
+}

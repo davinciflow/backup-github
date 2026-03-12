@@ -1,0 +1,181 @@
+{
+  "name": "restauradorCredenciais",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b9306e77-5483-462e-8a5a-51fe4f13c887",
+      "name": "Ao Clicar",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        416,
+        160
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "list",
+        "owner": {
+          "__rl": true,
+          "value": "SEU_USUARIO_GITHUB",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "SEU_REPOSITORIO",
+          "mode": "name"
+        },
+        "filePath": "backups/credentials"
+      },
+      "id": "678a9145-e0be-4544-94af-d7d9d79b6603",
+      "name": "listarCredenciais",
+      "type": "n8n-nodes-base.github",
+      "position": [
+        640,
+        160
+      ],
+      "typeVersion": 1,
+      "webhookId": "3c9dc313-d1c1-48e7-8b91-41d25b395555",
+      "credentials": {
+        "githubApi": {
+          "id": "",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.download_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "406ee2a1-347e-4728-8e61-4772e3e00312",
+      "name": "baixarJSON",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1120,
+        272
+      ],
+      "typeVersion": 4.1
+    },
+    {
+      "parameters": {
+        "fileName": "=/tmp/{{ $('umPorVez').item.json.name }}",
+        "options": {}
+      },
+      "id": "8412501f-ac5f-4b41-a4c9-679ecd1adbdc",
+      "name": "salvarTemporario",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "position": [
+        1312,
+        272
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a7c57cbb-eddc-495f-9937-e8feeb93f9ba",
+      "name": "umPorVez",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        864,
+        160
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1072,
+        64
+      ],
+      "id": "f599a0d4-ce5b-45ce-9814-66b1647e653a",
+      "name": "fim"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Ao Clicar": {
+      "main": [
+        [
+          {
+            "node": "listarCredenciais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "listarCredenciais": {
+      "main": [
+        [
+          {
+            "node": "umPorVez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "baixarJSON": {
+      "main": [
+        [
+          {
+            "node": "salvarTemporario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "salvarTemporario": {
+      "main": [
+        [
+          {
+            "node": "umPorVez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "umPorVez": {
+      "main": [
+        [
+          {
+            "node": "fim",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "baixarJSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "",
+  "meta": {
+    "instanceId": ""
+  },
+  "id": "",
+  "tags": []
+}
